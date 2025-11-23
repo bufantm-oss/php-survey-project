@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Випадковий жарт через jQuery AJAX</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding-top: 50px; }
+        #joke-display { 
+            margin: 20px auto; 
+            padding: 20px; 
+            border: 1px solid #ccc; 
+            max-width: 500px; 
+            min-height: 50px;
+            background-color: #f9f9f9;
+            font-size: 1.2em;
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+    <h1>😂 Ваш випадковий жарт</h1>
+    <div id="joke-display">Натисніть кнопку, щоб отримати жарт...</div>
+    <button id="get-joke-btn">Отримати новий жарт</button>
+
+    <script>
+        // Код виконується після завантаження всього документа
+        $(document).ready(function() {
+
+            // Прив'язуємо обробник до натискання кнопки
+            $("#get-joke-btn").on("click", function() {
+
+                // Виконуємо простий AJAX-запит: $.get(URL, функція_успіху)
+                $.get("jokes.txt", function(data) {
+
+                    // 1. data містить весь текст з jokes.txt
+
+                    // 2. Розбиваємо текст на масив, використовуючи перенос рядка як роздільник
+                    const jokes = data.split('\n').filter(Boolean); // filter(Boolean) прибирає пусті рядки
+
+                    if (jokes.length > 0) {
+                        // 3. Генеруємо випадковий індекс
+                        const randomIndex = Math.floor(Math.random() * jokes.length);
+                        const randomJoke = jokes[randomIndex];
+
+                        // 4. Вставляємо випадковий жарт у div з id="joke-display"
+                        $("#joke-display").text(randomJoke);
+                    } else {
+                        $("#joke-display").text("У файлі жартів не знайдено!");
+                    }
+
+                }).fail(function() {
+                    // Якщо файл не знайдено, або інша помилка мережі
+                    $("#joke-display").text("Помилка завантаження файлу jokes.txt! Перевірте шлях.");
+                });
+
+            });
+        });
+    </script>
+
+</body>
+</html>
